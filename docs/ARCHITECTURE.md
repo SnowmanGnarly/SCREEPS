@@ -31,3 +31,7 @@ flowchart TD
 - **Persistent.** Screeps `Memory` holds small records such as role, home room, target IDs, and intel. Rolling telemetry lives in a separate RawMemory segment.
 
 For changes to creep decisions or room policies, extend the [mock-engine tests](../test/) and run `npm run check`.
+
+## Deployment modules
+
+TypeScript compiles to flat, readable JavaScript modules. Screeps loads each compiled module as an initializer. The small module loader caches its exports and handles the circular dependencies among the bot's managers without creating circular native Screeps requires. The separate Rollup single-file output uses the same TypeScript source.

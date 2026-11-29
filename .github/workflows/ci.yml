@@ -30,3 +30,11 @@ jobs:
         run: npm ci
       - name: Run checks
         run: npm run check
+      - name: Upload the tested Screeps build
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: screeps-build
+          path: |
+            dist/main.js
+            dist/modules/
+          if-no-files-found: error

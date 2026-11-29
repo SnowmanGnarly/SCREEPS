@@ -1,9 +1,7 @@
 // Minimal Screeps engine mock for node:test.
 //
-// Each World gets a fresh vm context with the engine constants and a mocked Game / Memory /
-// RawMemory / PathFinder / RoomVisual, then evaluates the test bundle (test/.bundle/bot.cjs, built
-// by rollup.test.config.mjs) inside it — so heap caches never leak between tests, and nothing here
-// touches ./main.js (which the Screeps client syncs to the live shard).
+// Each World runs in a fresh VM so heap caches never leak between tests.
+// The suite exercises both the single-file and multi-module deployment formats.
 //
 // Only what the bot reads is modelled. Intents (spawnCreep, creep actions, construction sites) are
 // recorded on the world instead of being resolved.
@@ -11,8 +9,63 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import vm from "node:vm";
+import ts from "typescript";
+import { deploymentModules, screepsModuleName } from "../scripts/screeps-modules.mjs";
 
 const BUNDLE = fileURLToPath(new URL("./.bundle/bot.cjs", import.meta.url));
+
+const DIST = new URL("../dist/", import.meta.url);
+const modular = process.env.SCREEPS_TEST_BUILD === "modular";
+const scripts = modular ? deploymentModules(DIST) : undefined;
+const testEntry = modular
+  ? ts.transpileModule(readFileSync(new URL("entry.mjs", import.meta.url), "utf8"), {
+      fileName: "entry.js",
+      compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2018 },
+    }).outputText
+  : undefined;
+
+function execute(ctx, script, filename, load) {
+  const module = { exports: {} };
+  const run = vm.runInContext(`(function (require, module, exports) {\n${script}\n})`, ctx, { filename });
+  run(load, module, module.exports);
+  return module.exports;
+}
+
+function loadBot(ctx, production) {
+  if (!modular) {
+    const path = production ? new URL("main.js", DIST) : BUNDLE;
+    return execute(ctx, readFileSync(path, "utf8"), String(path));
+  }
+
+  // The game caches the completed native module and throws on circular native loads.
+  // The generated loader handles cycles among the TypeScript initializers.
+  const initializing = Symbol("initializing");
+  const cache = new Map();
+  function requireModule(name) {
+    if (cache.get(name) === initializing) throw new Error("Circular native module reference to " + name);
+    if (cache.has(name)) return cache.get(name);
+    const script = scripts[name];
+    if (script === undefined) throw new Error("Unknown native Screeps module " + name);
+    cache.set(name, initializing);
+    try {
+      const exports = execute(ctx, script, name + ".js", requireModule);
+      cache.set(name, exports);
+      return exports;
+    } catch (err) {
+      cache.delete(name);
+      throw err;
+    }
+  }
+  const main = requireModule("main");
+  if (production) return main;
+  const { load } = requireModule("module_loader");
+  const loadTestExport = (path) => {
+    const match = /^\.\.\/src\/(.+)\.ts$/.exec(path);
+    if (match === null) throw new Error("Unrecognized test import " + path);
+    return load(screepsModuleName(match[1]));
+  };
+  return execute(ctx, testEntry, "test/entry.mjs", loadTestExport);
+}
 
 // ---------------------------------------------------------------------------
 // Engine constants (the subset src/ uses, values from the engine)
@@ -567,8 +620,8 @@ export class World {
     };
   }
 
-  /** Builds the vm context and evaluates the bundle. Returns the bundle's exports + the context. */
-  load() {
+  /** Evaluate the selected format in a fresh context. */
+  load(production = false) {
     activeWorld = this;
     const world = this;
     const Memory = this.Memory;
@@ -581,11 +634,9 @@ export class World {
     };
     sandbox.global = sandbox;
     const ctx = vm.createContext(sandbox);
-    const exports = {};
-    const run = vm.runInContext(`(function (exports, module) {\n${readFileSync(BUNDLE, "utf8")}\n})`, ctx, { filename: BUNDLE });
-    run(exports, { exports });
+    const bot = loadBot(ctx, production);
     this.ctx = ctx;
-    return { bot: exports, ctx };
+    return { bot, ctx };
   }
 
   /** Advance one tick: Game.time += 1 (the world keeps its objects; intents/logs accumulate). */
