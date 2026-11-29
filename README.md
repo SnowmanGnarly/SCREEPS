@@ -1,5 +1,5 @@
 # SCREEPS
-
+[![Architecture diagram of snowmangnarly/screeps](https://gitdiagram.com/snowmangnarly/screeps/diagram.png)](https://gitdiagram.com/snowmangnarly/screeps?utm_source=readme&utm_medium=picture)
 [![CI](https://github.com/SnowmanGnarly/SCREEPS/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/SnowmanGnarly/SCREEPS/actions/workflows/ci.yml)
 
 **A modular TypeScript bot for [Screeps: World](https://screeps.com/a/).** It runs owned rooms from the first spawn through remote mining, expansion, terminal logistics, and late-game industry. Each room has its own economy and defense decisions, while an empire manager coordinates shared resources and expansion.
