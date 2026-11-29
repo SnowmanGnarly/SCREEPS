@@ -1,0 +1,7 @@
+{
+  "token": "YOUR_SCREEPS_API_TOKEN",
+  "protocol": "https",
+  "hostname": "screeps.com",
+  "path": "/",
+  "branch": "default"
+}

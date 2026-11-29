@@ -1,0 +1,23 @@
+{
+  "name": "screeps-bot",
+  "version": "0.1.0",
+  "private": true,
+  "description": "CPU-efficient Screeps: World bot in strict TypeScript",
+  "type": "module",
+  "scripts": {
+    "build": "rollup -c",
+    "watch": "rollup -c -w",
+    "typecheck": "tsc --noEmit",
+    "test": "rollup -c rollup.test.config.mjs && node --test \"test/*.test.mjs\"",
+    "check": "npm run typecheck && npm test && npm run build",
+    "push": "npm run check && node scripts/upload.mjs"
+  },
+  "devDependencies": {
+    "@rollup/plugin-typescript": "^12.1.2",
+    "@types/node": "^22.10.0",
+    "@types/screeps": "^3.3.8",
+    "rollup": "^4.30.0",
+    "tslib": "^2.8.1",
+    "typescript": "^5.7.3"
+  }
+}
