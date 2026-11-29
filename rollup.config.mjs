@@ -1,6 +1,7 @@
 // Compile the TypeScript sources into the Screeps CommonJS deployment artifact.
 // This development repo writes only to dist. The Steam sync folder has a separate checkout.
 import typescript from "@rollup/plugin-typescript";
+import { screepsModules } from "./scripts/screeps-modules.mjs";
 
 const common = {
   format: "cjs",
@@ -11,11 +12,12 @@ const common = {
 
 export default {
   input: "src/main.ts",
-  output: { ...common, file: "dist/main.js" },
+  output: { ...common, dir: "dist", entryFileNames: "main.js" },
   plugins: [
     typescript({
       tsconfig: "./tsconfig.json",
       noEmitOnError: true, // any type error fails the build
     }),
+    screepsModules(),
   ],
 };

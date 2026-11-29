@@ -1,5 +1,7 @@
 # SCREEPS
+
 [![Architecture diagram of snowmangnarly/screeps](https://gitdiagram.com/snowmangnarly/screeps/diagram.png)](https://gitdiagram.com/snowmangnarly/screeps?utm_source=readme&utm_medium=picture)
+
 [![CI](https://github.com/SnowmanGnarly/SCREEPS/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/SnowmanGnarly/SCREEPS/actions/workflows/ci.yml)
 
 **A modular TypeScript bot for [Screeps: World](https://screeps.com/a/).** It runs owned rooms from the first spawn through remote mining, expansion, terminal logistics, and late-game industry. Each room has its own economy and defense decisions, while an empire manager coordinates shared resources and expansion.
@@ -40,23 +42,24 @@ npm run check
 | Command | Result |
 | --- | --- |
 | `npm run typecheck` | Checks the TypeScript types |
-| `npm test` | Runs the bot against a mock Screeps engine |
-| `npm run build` | Generates `dist/main.js` |
+| `npm test` | Builds and runs the mock-engine suite against both deployment formats |
+| `npm run build` | Generates the Screeps modules and the single-file fallback |
 | `npm run check` | Runs the type check, tests, and production build used by CI |
 
 ## Deploy to Screeps
 
-### Steam desktop client
+The build produces two deployment formats. Read and edit the TypeScript in [`src/`](src/).
 
-Run `npm run build`. Open the intended code branch in the Screeps Script panel and choose **Open local folder**. Copy `dist/main.js` into that folder as `main.js`, then verify the branch in the client.
+| Format | Build output | What appears in the Screeps Script panel |
+| --- | --- | --- |
+| Modular | `dist/modules/*.js` | A short `main` plus named files such as `kernel_SpawnManager`, `kernel_DefenseManager`, `kernel_LabManager`, and `roles_hauler` |
+| Single-file fallback | `dist/main.js` | One `main` containing the compiled bot |
 
-### API upload
+**Steam.** From an empty test branch in the Script panel, choose **Open local folder** and copy all the `.js` files **inside** `dist/modules/` into that folder as one flat set. Use the same branch in the simulator to verify startup. For the fallback, copy only `dist/main.js` to its own clean branch.
 
-Copy [`screeps.json.example`](screeps.json.example) to `screeps.json` and set your auth token and target branch. Run `npm run push` to check and upload to the configured branch. The local credential files are Git-ignored. See the [operations guide](docs/OPERATIONS.md) for details.
+**API.** Copy [`screeps.json.example`](screeps.json.example) to `screeps.json` and set your token and branch. `npm run push -- preview` builds, tests, and uploads the module set to the example `preview` branch. Add `--single` to upload the fallback. Both local credential files are Git-ignored.
 
-### Why the game editor shows one file
-
-Rollup compiles the files in [`src/`](src/) into one deployable JavaScript file. The in-game Script panel shows that compiled `main` module. Read and edit the TypeScript files in GitHub or in your local editor, then rebuild before deploying.
+See the [operations guide](docs/OPERATIONS.md) for branch selection and checks.
 
 ## Source guide
 
@@ -99,4 +102,5 @@ Replace `W1N1` with your room name. To start an expansion, use `claimRoom("W1N1"
 - [Architecture](docs/ARCHITECTURE.md) describes scheduling, state, and module boundaries.
 - [Operations](docs/OPERATIONS.md) covers deployment and in-game checks.
 - [Contributing](CONTRIBUTING.md) explains how to add and verify a bot change.
+- [Changelog](CHANGELOG.md) lists the deployment and build changes.
 - The [original colony-upgrades archive](https://github.com/SnowmanGnarly/SCREEPS/raw/f4fe5bfd2cb47dffe3d91b9551d9aa27db2fed49/screeps-colony-upgrades.zip) contains the earlier development Git history.

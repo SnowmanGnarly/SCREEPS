@@ -2,19 +2,23 @@
 
 ## Build and deploy
 
-Run `npm ci` once and `npm run build` after source changes. Rollup writes the CommonJS bundle to `dist/main.js`.
+Run `npm ci` once and `npm run build` after source changes. The build writes a flat Screeps module set under `dist/modules/` and a single-file CommonJS fallback at `dist/main.js`.
 
 ### Steam desktop client
 
-Open your intended code branch and use **Open local folder** in the Script panel. Copy `dist/main.js` into that folder as `main.js`. The desktop client can sync that file to the selected branch, so verify the branch before copying it.
+1. Open a test branch in the Script panel and choose **Open local folder**.
+2. Copy **all** JavaScript files from inside `dist/modules/` into the branch folder, keeping them at its root. If choosing the fallback, copy only `dist/main.js` to a clean branch folder.
+3. Confirm that the Script panel shows `main`, `module_loader`, and named files such as `kernel_LabManager`. Test the branch in the simulator and watch the Console through startup before selecting it for the live World.
+
+The client may sync changes immediately. Copy to a fresh test branch so an incomplete module set cannot replace the code running your rooms.
 
 ### API upload
 
-1. Copy [`screeps.json.example`](../screeps.json.example) to `screeps.json` and enter your own Screeps auth token and branch.
-2. Run `npm run push` to check and upload the build to the configured branch. To choose a branch explicitly, use `npm run push -- bot`, replacing `bot` with the intended branch name.
-3. Verify the branch is active in the Screeps client. The upload script writes the `main` module on the selected branch.
+1. Copy [`screeps.json.example`](../screeps.json.example) to `screeps.json`, then enter your own Screeps auth token and target branch.
+2. Run `npm run push -- preview` to test the build and upload the module set to the example branch `preview`. Run `npm run push -- preview --single` to upload the single-file fallback to the same branch.
+3. Open the branch in the client and run it in the simulator. Uploading code and selecting the active World branch are separate operations.
 
-Keep your token in your local configuration. Git ignores both `screeps.json` and `screeps.env`. The GitHub workflow type-checks, tests, and builds the project using no Screeps credentials.
+Git ignores both `screeps.json` and `screeps.env`. The GitHub workflow runs both deployment formats without Screeps credentials and publishes a downloadable build after the checks pass.
 
 ## Diagnose a room
 
